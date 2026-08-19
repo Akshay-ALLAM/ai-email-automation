@@ -1,0 +1,15 @@
+.env
+*.env
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+credentials/
+secrets/
+*.key
+*.pem
+*.p12
+*.sqlite
+*.db
+cookies.txt
+token.json

@@ -1,0 +1,9 @@
+{
+  "message_id": "sample-message-001",
+  "from_name": "Sample Recruiter",
+  "from_email": "sample.recruiter@example.com",
+  "subject": "Interview Schedule Confirmation",
+  "body": "Hello, tomorrow you have an interview at 10:00 AM. Please confirm your availability.",
+  "received_at": "2026-08-19T17:23:00Z",
+  "label": "AI review"
+}
