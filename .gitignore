@@ -1,15 +1,26 @@
 .env
+.env.*
 *.env
 node_modules/
 .DS_Store
 Thumbs.db
 *.log
-credentials/
-secrets/
+*.tmp
+*.bak
+
+# Credentials and local exports
+n8n-credentials*
+credentials*
+secrets*
+tokens*
+cookies.txt
+token.json
 *.key
 *.pem
 *.p12
 *.sqlite
 *.db
-cookies.txt
-token.json
+
+# Keep public-safe workflow exports only
+workflow/private/
+workflow/*credentials*

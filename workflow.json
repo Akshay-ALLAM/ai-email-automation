@@ -1,0 +1,324 @@
+{
+  "name": "AI Email Automation - Public Scrubbed Export",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-1408, 256],
+      "id": "manual-trigger",
+      "name": "When clicking Execute workflow"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [-1200, 256],
+      "id": "get-many-messages",
+      "name": "Get many messages",
+      "webhookId": "YOUR_GMAIL_GET_MESSAGES_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "YOUR_GMAIL_OAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "email-id-field",
+              "name": "email_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "thread-id-field",
+              "name": "thread_id",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "subject-field",
+              "name": "subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "from-field",
+              "name": "from",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "to-field",
+              "name": "to",
+              "value": "={{ $json.To }}",
+              "type": "string"
+            },
+            {
+              "id": "body-field",
+              "name": "body",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [-960, 256],
+      "id": "normalize-email",
+      "name": "Normalize Email"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this email.\n\nFrom: {{ $json.from }}\nTo: {{ $json.to }}\nSubject: {{ $json.subject }}\nBody: {{ $json.body }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an AI email triage assistant for a business.\n\nYour job is to classify and summarize incoming emails.\n\nFor each email, determine:\n- category: one of Sales, Support, Billing, Internal, Partnership, Recruitment, Legal, Spam, Other\n- priority: one of Critical, High, Medium, Low\n- summary: a short business summary\n- needs_reply: true or false\n- needs_task: true or false\n- recommended_action: a short recommended next action\n\nRules:\n- Use only the information in the email.\n- Do not invent missing facts.\n- Keep the summary concise.\n- If the email is security-sensitive, legal, payment-dispute related, or urgent, increase priority appropriately.\n\nIf needs_reply is true, write a complete, polite, professional email reply in the \"reply_text\" field, addressing the sender's message directly. If needs_reply is false, leave \"reply_text\" as an empty string."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [-784, 256],
+      "id": "ai-agent",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [-912, 464],
+      "id": "google-gemini-chat-model",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "YOUR_GOOGLE_GEMINI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Billing\",\n  \"priority\": \"High\",\n  \"summary\": \"...\",\n  \"needs_reply\": false,\n  \"needs_task\": true,\n  \"reply_text\": \"...\",\n  \"recommended_action\": \"...\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [-480, 464],
+      "id": "structured-output-parser",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.needs_reply }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    },
+                    "id": "needs-reply-condition"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "need reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "needs-task-condition",
+                    "leftValue": "={{ $json.output.needs_task }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "need task"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "allMatchingOutputs": "={{ true }}"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [-224, 272],
+      "id": "switch-router",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $('Normalize Email').item.json.subject }}",
+        "message": "={{ $('AI Agent').item.json.output.reply_text }}",
+        "options": {
+          "threadId": "={{ $('Normalize Email').item.json.thread_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [80, 80],
+      "id": "create-draft",
+      "name": "Create a draft",
+      "webhookId": "YOUR_GMAIL_DRAFT_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "YOUR_GMAIL_OAUTH_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "email automation",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Email Leads & Tasks",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Needs Reply": "={{ $('AI Agent').item.json.output.needs_reply }}",
+            "Needs Task": "={{ $('AI Agent').item.json.output.needs_task }}",
+            "Subject": "={{ $('Normalize Email').item.json.subject }}",
+            "Name": "={{ $('Normalize Email').item.json.from }}",
+            "Category": "={{ $('AI Agent').item.json.output.category }}",
+            "Priority": "={{ $('AI Agent').item.json.output.priority }}",
+            "Summary": "={{ $('AI Agent').item.json.output.summary }}",
+            "Recommended Action": "={{ $('AI Agent').item.json.output.recommended_action }}",
+            "Thread ID": "={{ $('Normalize Email').item.json.thread_id }}",
+            "Message ID": "={{ $('Get many messages').item.json.id }}",
+            "Status": "Completed",
+            "Email": "={{ $('Normalize Email').item.json.from }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {"id": "Subject", "displayName": "Subject", "type": "string", "readOnly": false, "removed": false},
+            {"id": "Name", "displayName": "Name", "type": "string", "readOnly": false, "removed": false},
+            {"id": "Email", "displayName": "Email", "type": "string", "readOnly": false, "removed": false},
+            {"id": "Category", "displayName": "Category", "type": "options", "options": [{"name": "Sales", "value": "Sales"}, {"name": "Support", "value": "Support"}, {"name": "Spam", "value": "Spam"}, {"name": "General", "value": "General"}, {"name": "Other", "value": "Other"}], "readOnly": false, "removed": false},
+            {"id": "Priority", "displayName": "Priority", "type": "options", "options": [{"name": "Low", "value": "Low"}, {"name": "Medium", "value": "Medium"}, {"name": "High", "value": "High"}, {"name": "Urgent", "value": "Urgent"}], "readOnly": false, "removed": false},
+            {"id": "Summary", "displayName": "Summary", "type": "string", "readOnly": false, "removed": false},
+            {"id": "Needs Reply", "displayName": "Needs Reply", "type": "boolean", "readOnly": false, "removed": false},
+            {"id": "Needs Task", "displayName": "Needs Task", "type": "boolean", "readOnly": false, "removed": false},
+            {"id": "Recommended Action", "displayName": "Recommended Action", "type": "string", "readOnly": false, "removed": false},
+            {"id": "Thread ID", "displayName": "Thread ID", "type": "string", "readOnly": false, "removed": false},
+            {"id": "Message ID", "displayName": "Message ID", "type": "string", "readOnly": false, "removed": false},
+            {"id": "Received At", "displayName": "Received At", "type": "dateTime", "readOnly": false, "removed": false},
+            {"id": "Status", "displayName": "Status", "type": "options", "options": [{"name": "New", "value": "New"}, {"name": "Reply Drafted", "value": "Reply Drafted"}, {"name": "Task Created", "value": "Task Created"}, {"name": "Completed", "value": "Completed"}, {"name": "Ignored", "value": "Ignored"}], "readOnly": false, "removed": false}
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [192, 336],
+      "id": "create-airtable-record",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "name": "YOUR_AIRTABLE_TOKEN_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Get many messages').item.json.id }}",
+        "labelIds": ["YOUR_GMAIL_REVIEW_LABEL_ID"]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [16, 608],
+      "id": "add-label-to-message",
+      "name": "Add label to message",
+      "webhookId": "YOUR_GMAIL_LABEL_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "YOUR_GMAIL_OAUTH_CREDENTIAL"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [[{"node": "Get many messages", "type": "main", "index": 0}]]
+    },
+    "Get many messages": {
+      "main": [[{"node": "Normalize Email", "type": "main", "index": 0}]]
+    },
+    "Normalize Email": {
+      "main": [[{"node": "AI Agent", "type": "main", "index": 0}]]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [[{"node": "AI Agent", "type": "ai_languageModel", "index": 0}]]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [[{"node": "AI Agent", "type": "ai_outputParser", "index": 0}]]
+    },
+    "AI Agent": {
+      "main": [[{"node": "Switch", "type": "main", "index": 0}]]
+    },
+    "Switch": {
+      "main": [
+        [{"node": "Create a draft", "type": "main", "index": 0}],
+        [{"node": "Create a record", "type": "main", "index": 0}],
+        [{"node": "Add label to message", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "note": "Public-safe export. Replace YOUR_* placeholders inside n8n after importing."
+  }
+}
