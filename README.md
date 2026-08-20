@@ -10,9 +10,15 @@ The workflow reads Gmail messages, normalizes the email content, asks an AI agen
 
 ## Demo
 
+![AI email automation demo](demo/email-automation-demo.gif)
+
+The demo shows the n8n workflow executing from Gmail message intake through AI classification and action routing.
+
+### Output Example
+
 ![Gmail draft response](screenshots/gmail-draft-response-redacted.png)
 
-The demo shows an email reviewed by the workflow and converted into a professional draft response.
+The output example shows the workflow creating a professional Gmail draft response for human review.
 
 ---
 
@@ -69,10 +75,6 @@ The workflow file keeps the real node structure and routing logic, but private c
 
 ## Workflow Overview
 
-![n8n workflow overview](screenshots/workflow-overview.png)
-
-### Public-Safe Architecture Diagram
-
 ![Public-safe architecture diagram](screenshots/public-safe-architecture.svg)
 
 ```text
@@ -98,7 +100,7 @@ Switch
 
 ---
 
-## Screenshots
+## Evidence
 
 ### Gmail AI Review Label
 
@@ -107,6 +109,10 @@ Switch
 ### Airtable Output
 
 ![Airtable output](screenshots/airtable-output-redacted.png)
+
+### Static Workflow Canvas
+
+![Static n8n workflow canvas](screenshots/workflow-overview.png)
 
 ---
 
@@ -193,6 +199,8 @@ ai-email-automation/
 |-- README.md
 |-- LICENSE
 |-- workflow.json
+|-- demo/
+|   `-- email-automation-demo.gif
 |-- docs/
 |   |-- SECURITY.md
 |   `-- SETUP.md
