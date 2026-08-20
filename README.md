@@ -35,6 +35,28 @@ This automation creates a lightweight AI email operations layer:
 
 ---
 
+## Use Case
+
+The workflow can support teams that receive important messages through a shared inbox and need a faster first review before a human responds.
+
+Example use cases include recruitment follow-ups, customer support requests, sales inquiries, partnership messages, billing questions, and internal task reminders.
+
+---
+
+## Who This Works For
+
+| Team | Why It Fits |
+| --- | --- |
+| Recruiters and hiring teams | Interview confirmations and candidate replies can be drafted and tracked quickly. |
+| Customer support teams | Support emails can be summarized, prioritized, and routed before an agent reviews them. |
+| Sales teams | New inquiries can be identified and stored in a structured follow-up table. |
+| Small businesses | Owners can reduce manual inbox checking while keeping human approval before sending replies. |
+| Operations teams | Messages that require action can become trackable records instead of staying buried in email. |
+
+The workflow is useful when a team wants AI assistance for triage and drafting, but still wants control before any message is actually sent.
+
+---
+
 ## Workflow Export
 
 Full public-safe n8n export:
@@ -48,6 +70,10 @@ The workflow file keeps the real node structure and routing logic, but private c
 ## Workflow Overview
 
 ![n8n workflow overview](screenshots/workflow-overview.png)
+
+### Public-Safe Architecture Diagram
+
+![Public-safe architecture diagram](screenshots/public-safe-architecture.svg)
 
 ```text
 Manual Trigger
@@ -97,6 +123,14 @@ Switch
 | 7 | Create a draft | Creates a Gmail draft when a reply is needed |
 | 8 | Create a record | Stores the structured result in Airtable |
 | 9 | Add label to message | Marks Gmail messages for review/follow-up |
+
+---
+
+## Important Design Decision
+
+The workflow creates a Gmail draft instead of automatically sending the email.
+
+This keeps a human review step in the process, which is safer for recruitment, customer communication, billing questions, and any sensitive business message.
 
 ---
 
@@ -170,6 +204,7 @@ ai-email-automation/
     |-- airtable-output-redacted.png
     |-- gmail-ai-review-label-redacted.png
     |-- gmail-draft-response-redacted.png
+    |-- public-safe-architecture.svg
     `-- workflow-overview.png
 ```
 
@@ -224,6 +259,18 @@ Full setup notes are available in [SETUP.md](docs/SETUP.md).
 - This is a portfolio demo, not a complete production inbox system.
 - The public export uses placeholders and must be connected to private credentials in n8n.
 - The sample data is fabricated.
+- The workflow drafts replies for review instead of sending them automatically.
+- It does not include escalation approval, audit logging, or production monitoring.
+
+---
+
+## Future Improvements
+
+- Add SLA rules for urgent or critical emails.
+- Add calendar task creation for interview or meeting requests.
+- Add human approval status before final reply sending.
+- Add multilingual email reply drafting.
+- Add dashboard reporting for category and priority trends.
 
 ---
 

@@ -5,5 +5,5 @@
   "needs_reply": true,
   "needs_task": true,
   "recommended_action": "Create a reply draft and add the interview confirmation to the task tracker.",
-  "draft_reply": "Hello, thank you for reaching out regarding tomorrow's interview scheduled for 10:00 AM. I confirm that 10:00 AM works well with my schedule."
+  "reply_text": "Hello, thank you for reaching out regarding tomorrow's interview scheduled for 10:00 AM. I confirm that 10:00 AM works well with my schedule."
 }

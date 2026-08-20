@@ -36,6 +36,25 @@ Recommended fields:
 - Received At
 - Status
 
+Recommended category options:
+
+- Sales
+- Support
+- Billing
+- Internal
+- Partnership
+- Recruitment
+- Legal
+- Spam
+- Other
+
+Recommended priority options:
+
+- Critical
+- High
+- Medium
+- Low
+
 ## Note
 
 This project is a portfolio automation demo. The public workflow intentionally uses placeholders and redacted screenshots.

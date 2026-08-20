@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">AI Email Automation Architecture</title>
+  <desc id="desc">Public-safe architecture diagram for an n8n Gmail, Gemini, Airtable email automation workflow.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1">
+      <stop offset="0%" stop-color="#f8f4e8"/>
+      <stop offset="100%" stop-color="#efe7d4"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2a241c" flood-opacity="0.18"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#5f6f42"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="420" rx="28" fill="url(#bg)"/>
+  <g opacity="0.28" stroke="#cfc5ae" stroke-width="1">
+    <path d="M80 0V420M200 0V420M320 0V420M440 0V420M560 0V420M680 0V420M800 0V420M920 0V420M1040 0V420"/>
+    <path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200"/>
+  </g>
+  <text x="56" y="58" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#5f6f42">PUBLIC-SAFE ARCHITECTURE</text>
+  <text x="56" y="94" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#1f1d18">AI Email Automation</text>
+  <text x="56" y="124" font-family="Arial, sans-serif" font-size="16" fill="#6f675a">Gmail triage, AI classification, draft reply creation, and Airtable tracking.</text>
+
+  <g font-family="Arial, sans-serif" font-size="15" fill="#1f1d18">
+    <g filter="url(#shadow)">
+      <rect x="58" y="184" width="148" height="94" rx="18" fill="#fffdf6" stroke="#d5ccb9"/>
+      <text x="132" y="220" text-anchor="middle" font-weight="700">Gmail</text>
+      <text x="132" y="246" text-anchor="middle" fill="#70695d">AI review label</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="270" y="184" width="164" height="94" rx="18" fill="#fffdf6" stroke="#d5ccb9"/>
+      <text x="352" y="220" text-anchor="middle" font-weight="700">Normalize Email</text>
+      <text x="352" y="246" text-anchor="middle" fill="#70695d">Clean fields</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="500" y="184" width="168" height="94" rx="18" fill="#fffdf6" stroke="#d5ccb9"/>
+      <text x="584" y="220" text-anchor="middle" font-weight="700">AI Agent</text>
+      <text x="584" y="246" text-anchor="middle" fill="#70695d">Gemini + parser</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="734" y="184" width="142" height="94" rx="18" fill="#fffdf6" stroke="#d5ccb9"/>
+      <text x="805" y="220" text-anchor="middle" font-weight="700">Switch</text>
+      <text x="805" y="246" text-anchor="middle" fill="#70695d">Route action</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="944" y="122" width="176" height="76" rx="18" fill="#fffdf6" stroke="#d5ccb9"/>
+      <text x="1032" y="154" text-anchor="middle" font-weight="700">Gmail Draft</text>
+      <text x="1032" y="178" text-anchor="middle" fill="#70695d">Human review</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="944" y="228" width="176" height="76" rx="18" fill="#fffdf6" stroke="#d5ccb9"/>
+      <text x="1032" y="260" text-anchor="middle" font-weight="700">Airtable Record</text>
+      <text x="1032" y="284" text-anchor="middle" fill="#70695d">Tracking table</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="944" y="334" width="176" height="58" rx="18" fill="#fffdf6" stroke="#d5ccb9"/>
+      <text x="1032" y="368" text-anchor="middle" font-weight="700">Gmail Label</text>
+    </g>
+  </g>
+
+  <g stroke="#5f6f42" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <path d="M206 231H260"/>
+    <path d="M434 231H490"/>
+    <path d="M668 231H724"/>
+    <path d="M876 230 C910 230, 906 160, 934 160"/>
+    <path d="M876 238 C912 238, 906 266, 934 266"/>
+    <path d="M876 246 C916 246, 906 363, 934 363"/>
+  </g>
+
+  <g font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#6c4a2e">
+    <text x="898" y="148">needs_reply</text>
+    <text x="898" y="260">needs_task</text>
+    <text x="896" y="354">fallback</text>
+  </g>
+</svg>
