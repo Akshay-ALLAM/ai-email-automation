@@ -10,6 +10,8 @@ The workflow reads Gmail messages, normalizes the email content, asks an AI agen
 
 ## Demo
 
+Narrated walkthrough (AI voice): [English](demo/walkthrough-en.mp4) | [Français, voix IA](demo/walkthrough-fr.mp4)
+
 ![AI email automation demo](demo/email-automation-demo.gif)
 
 The demo shows the n8n workflow executing from Gmail message intake through AI classification and action routing.
